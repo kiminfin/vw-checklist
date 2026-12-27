@@ -545,7 +545,8 @@
         [/타이어굿/g, "타이어 굿"],
         [/등화류/g, "등화장치"],
         [/등화(?!장치)/g, "등화장치"],
-        [/새삥/g, "신품"]
+        [/새삥/g, "신품"],
+        [/와이파|외이퍼|와이퍄/g, "와이퍼"]
       ];
       typoMap.forEach(([re, rep]) => { s = s.replace(re, rep); });
       s = s.replace(/찢(?!어짐)/g, "찢어짐 확인됨");
@@ -619,20 +620,21 @@
         if (coolMatch) addMemo("2", coolMatch[1]);
 
         if (/와이퍼|워셔/.test(line)) {
-          const segments = line.split(/(?=(?:앞|뒷|뒤|전면|후면)?\s*와이퍼)/).filter(Boolean);
-          const targets = segments.length > 1 ? segments : [line];
+          const hasFront = /앞|전면/.test(line);
+          const hasRear = /뒷|뒤|후면/.test(line);
+          const dirs = [];
+          if (hasFront) dirs.push("앞");
+          if (hasRear) dirs.push("뒤");
+          if (!dirs.length && (ctx === "앞" || ctx === "뒤")) dirs.push(ctx);
+          if (!dirs.length) dirs.push("");
 
-          targets.forEach(seg => {
-            const dir = /뒷|뒤|후면/.test(seg)
-              ? "뒤"
-              : /앞|전면/.test(seg)
-                ? "앞"
-                : (ctx === "뒤" ? "뒤" : ctx === "앞" ? "앞" : "");
+          const hasNoise = /소음|떨림|드르륵|찍찍|마찰/.test(line);
+          const hasAfterimage = /잔상|줄무늬|물자국|닦임|번짐/.test(line);
+          const hasTear = /찢|교환|불량|해짐/.test(line);
+          const hasOk = /정상|굿|올굿|양호/.test(line);
+
+          dirs.forEach(dir => {
             const label = dir ? `${dir} 와이퍼` : "와이퍼";
-
-            const hasNoise = /소음|떨림|드르륵|찍찍|마찰/.test(seg);
-            const hasAfterimage = /잔상|줄무늬|물자국|닦임|번짐/.test(seg);
-            const hasTear = /찢|교환|불량|해짐/.test(seg);
 
             if (hasNoise) addSpecial(`${label} 소음`);
             if (hasAfterimage) addSpecial(`${label} 잔상`);
@@ -640,11 +642,10 @@
             if (hasTear) {
               addMemo("26", `${label} 교환요망`);
               addSpecial(`${label} 손상/교환요망`);
-            } else if (!hasNoise && !hasAfterimage) {
-              const ok = /정상|굿|올굿|양호/.test(seg);
-              addMemo("26", `${label} ${ok ? "정상" : goodToNormal(seg)}`);
-            } else {
+            } else if (hasNoise || hasAfterimage) {
               addMemo("26", `${label} 특이사항 확인`);
+            } else if (hasOk) {
+              addMemo("26", `${label} 정상`);
             }
           });
 
