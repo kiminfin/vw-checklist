@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111827" />
+  <title>차량 정비 체크리스트</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #111827;
+      --accent-soft: #eef2f7;
+      --done-bg: #f9fafb;
+      --save-bg: #ecfdf5;
+      --save-line: #a7f3d0;
+      --save-text: #065f46;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 56px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; }
+    .vehicle-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 99px;
+    }
+    .progress-num { font-size: 13px; font-weight: 700; color: var(--accent); margin-left: auto; }
+    .bar-bg {
+      width: 100%;
+      height: 6px;
+      background: var(--line);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 2px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.save-btn {
+      background: var(--save-bg);
+      color: var(--save-text);
+      border-color: var(--save-line);
+    }
+    button.danger-soft {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 12px 0;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      padding: 14px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .title-btns { display: flex; gap: 6px; }
+    .title-btns button { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+    .summary-card { padding: 10px 0; border-bottom: 1px dashed #e5e7eb; }
+    .summary-card:last-of-type { border-bottom: none; padding-bottom: 4px; }
+    .summary-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .summary-key { font-size: 13px; font-weight: 700; color: var(--text); }
+    .summary-actions { display: flex; gap: 5px; }
+    .copy-mini {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+    .summary-val {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #374151;
+      white-space: pre-line;
+      word-break: keep-all;
+    }
+    .summary-val.empty { color: #9ca3af; font-size: 13px; }
+    .meta-edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .parser-actions { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; margin-top: 10px; }
+    .check-inline { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+    .check-inline input[type="checkbox"] { width: 18px; height: 18px; }
+    .hidden { display: none; }
+    .preview-box { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; }
+    .preview-item { padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
+    .preview-item:last-child { border-bottom: none; }
+    .preview-key { font-weight: 700; color: var(--text); }
+    .preview-val { color: #374151; margin-top: 2px; white-space: pre-line; line-height: 1.5; }
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+    .history-empty { font-size: 13px; color: var(--muted); text-align: center; padding: 18px 0; }
+    .history-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .history-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .history-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .history-time { font-size: 11px; color: var(--muted); }
+    .history-summary { font-size: 12px; color: #4b5563; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-btns { display: flex; gap: 6px; margin-top: 2px; }
+    .history-btns button { padding: 5px 10px; font-size: 11px; border-radius: 7px; }
+    .history-btns button.del-btn {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+      margin-left: auto;
+    }
+    .section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+    .section h2 { margin: 0; padding: 13px 16px; font-size: 15px; background: #fafafa; border-bottom: 1px solid var(--line); }
+    .row { padding: 12px 14px; border-bottom: 1px solid #f0f2f5; transition: background 0.15s ease; }
+    .row:last-child { border-bottom: none; }
+    .row.done { background: var(--done-bg); }
+    .check-area { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+    input[type="checkbox"].item-cb { width: 26px; height: 26px; margin: 0; flex-shrink: 0; accent-color: var(--accent); cursor: pointer; }
+    .label-wrap { display: flex; flex-direction: column; padding-top: 2px; flex: 1; }
+    .label { font-size: 15px; line-height: 1.4; font-weight: 500; }
+    .done .label { text-decoration: line-through; color: var(--muted); }
+    .note-hint { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    input[type="text"].memo { margin-top: 10px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1>정비 체크리스트</h1>
+      <span class="vehicle-badge hidden" id="headerVehicle"></span>
+      <span class="progress-num" id="progressText">0 / 27</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
+    <div class="actions">
+      <button class="primary" id="toggleParser">자동입력</button>
+      <button class="save-btn" id="btnSaveRecord">작업 저장</button>
+      <button id="toggleHistory">기록(0)</button>
+      <button id="clearNotes">메모삭제</button>
+      <button id="resetAll">초기화</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel hidden" id="historyPanel">
+      <div class="panel-title">
+        <span>저장된 작업 기록</span>
+        <div class="title-btns">
+          <button id="btnExportAllTxt">전체 TXT</button>
+          <button id="closeHistory">닫기</button>
+        </div>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <section class="panel hidden" id="parserPanel">
+      <div class="panel-title">
+        <span>요약 메모 자동 입력</span>
+        <div class="title-btns">
+          <button class="danger-soft" id="btnClearParser">입력 지우기</button>
+          <button id="closeParser">닫기</button>
+        </div>
+      </div>
+      <textarea id="rawInput" placeholder="예:&#10;5769&#10;-38&#10;앞디턱 타이어 굿 양호 새삥?&#10;앞와이퍼 잔상 뒷와이퍼 소음"></textarea>
+      <label class="check-inline">
+        <input type="checkbox" id="autoCheckOpt" checked />
+        자동으로 입력된 항목은 체크 표시도 함께 켜기
+      </label>
+      <div class="parser-actions">
+        <button class="primary" id="btnParseApply">자동 변환 및 반영</button>
+        <button id="btnParsePreview">미리보기</button>
+      </div>
+      <div id="previewArea" class="preview-box hidden"></div>
+    </section>
+
+    <section class="panel">
+      <div class="summary-card">
+        <div class="summary-head">
+          <span class="summary-key">차량 정보</span>
+          <div class="summary-actions">
+            <button type="button" class="copy-mini" id="toggleEditMeta">편집</button>
+          </div>
+        </div>
+        <div class="summary-val" id="viewVehicle">미입력</div>
+        <div class="meta-edit-grid hidden" id="editMetaWrap">
+          <input type="text" id="vehicleNo" placeholder="차량번호 (예: 5769)" />
+          <input type="text" id="vehicleModel" placeholder="차종·별칭 (예: ID.4 / GTI)" />
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-head">
+          <span class="summary-key">기본점검</span>
+          <div class="summary-actions">
+            <button type="button" class="copy-mini" id="toggleEditBasic">편집</button>
+            <button type="button" class="copy-mini" id="copyBasic">복사</button>
+          </div>
+        </div>
+        <div class="summary-val" id="viewBasic">자동입력을 실행하면 여기에 미리보기처럼 깔끔하게 정리됩니다.</div>
+        <textarea id="basicSummary" class="hidden" style="margin-top:6px; min-height:110px; font-size:14px;" placeholder="기본점검 내용 직접 수정"></textarea>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-head">
+          <span class="summary-key">별도 특이사항</span>
+          <div class="summary-actions">
+            <button type="button" class="copy-mini" id="toggleEditSpecial">편집</button>
+            <button type="button" class="copy-mini" id="copySpecial">복사</button>
+          </div>
+        </div>
+        <div class="summary-val" id="viewSpecial">엔진오일 몇 ml 보충, 오일정량확인 및 기타 특이사항이 표시됩니다.</div>
+        <textarea id="specialMemo" class="hidden" style="margin-top:6px; min-height:80px; font-size:14px;" placeholder="별도 특이사항 직접 수정"></textarea>
+      </div>
+
+      <div class="btn-row-2">
+        <button class="save-btn" id="btnSaveRecord2">현재 작업 기록 저장</button>
+        <button id="btnDownloadCurrentTxt">현재 내용 TXT 저장</button>
+      </div>
+    </section>
+
+    <div id="app"></div>
+  </main>
+
+  <div class="toast" id="toast">반영되었습니다.</div>
+
+  <script>
+    const STORAGE_KEY = "vehicle_checklist_mobile_v3";
+    const HISTORY_KEY = "vehicle_checklist_history_v1";
+
+    const DATA = [
+      {
+        title: "1. 엔진룸·전기 계통 점검",
+        items: [
+          { id: "1", label: "배터리 전압 측정" },
+          { id: "2", label: "냉각수 비중 측정" },
+          { id: "3", label: "엔진룸 누유 확인" },
+          { id: "4", label: "겉벨트 육안 점검" }
+        ]
+      },
+      {
+        title: "2. 하체 작업 준비 및 점검",
+        items: [
+          { id: "5", label: "언더커버 탈거" },
+          { id: "6", label: "드레인볼트 풀고 엔진오일 빼기" },
+          { id: "7", label: "타이어 공기압 조정" },
+          { id: "8", label: "타이어 광택제 바르기" },
+          { id: "9", label: "타이어 연식 확인" },
+          { id: "10", label: "타이어 잔량(마모) 확인" },
+          { id: "11", label: "브레이크 패드·디스크 잔량 확인" },
+          { id: "12", label: "하체 점검" }
+        ]
+      },
+      {
+        title: "3. 엔진오일 교환",
+        items: [
+          { id: "13", label: "오일필터 빼기" },
+          { id: "14", label: "오링 제거" },
+          { id: "15", label: "오일필터 클리닝" },
+          { id: "16", label: "새 오일필터 교체 및 오링 조립 후 엔진오일 발라주기" },
+          { id: "17", label: "드레인볼트 재장착 후 30Nm 토크 주기" },
+          { id: "18", label: "새 오일필터 장착 후 토크 주기", hint: "캔 필터 22Nm / 플라스틱 필터 26Nm" },
+          { id: "19", label: "오일필터 주변과 드레인볼트 주변 세척" },
+          { id: "20", label: "엔진오일 주입" },
+          { id: "21", label: "엔진오일 뚜껑 닫힘 확인" }
+        ]
+      },
+      {
+        title: "4. 마무리",
+        items: [
+          { id: "22", label: "시동 걸고 리프트 올려 하부 누유 재확인" },
+          { id: "23", label: "언더커버 재장착", hint: "필요 시" },
+          { id: "24", label: "오일레벨 게이지 확인" },
+          { id: "25", label: "인스펙션 리셋, 오일교환주기, 타이어 공기압 리셋" },
+          { id: "26", label: "와이퍼 정상작동 체크" },
+          { id: "27", label: "등화류 정상작동 체크" }
+        ]
+      }
+    ];
+
+    const SHORT_LABEL = {
+      "1": "배터리", "2": "냉각수", "3": "엔진룸 누유", "4": "겉벨트",
+      "9": "타이어 연식", "10": "타이어", "11": "브레이크", "12": "하체",
+      "22": "하부 누유", "25": "리셋", "26": "와이퍼", "27": "등화장치"
+    };
+
+    const LABEL_MAP = {};
+    DATA.forEach(s => s.items.forEach(it => { LABEL_MAP[it.id] = `${it.id}. ${it.label}`; }));
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      meta: { vehicleNo: "", vehicleModel: "", basicSummary: "", specialMemo: "" },
+      items: {}
+    };
+    if (!state.meta) state.meta = { vehicleNo: "", vehicleModel: "", basicSummary: "", specialMemo: "" };
+    if (!state.items) state.items = {};
+
+    let historyRecords = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const saveHistory = () => localStorage.setItem(HISTORY_KEY, JSON.stringify(historyRecords));
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function recordToText(rec) {
+      const title = [rec.meta.vehicleNo, rec.meta.vehicleModel].filter(Boolean).join(" ") || "차량미기재";
+      const lines = [`[${rec.savedAt}] ${title}`, ""];
+      if (rec.meta.basicSummary) {
+        lines.push("=== 기본점검 ===");
+        lines.push(rec.meta.basicSummary);
+        lines.push("");
+      }
+      if (rec.meta.specialMemo) {
+        lines.push("=== 별도 특이사항 ===");
+        lines.push(rec.meta.specialMemo);
+        lines.push("");
+      }
+      const checkedList = [];
+      DATA.forEach(sec => sec.items.forEach(it => {
+        const cur = rec.items[it.id];
+        if (cur && (cur.checked || cur.memo)) {
+          checkedList.push(`- [${cur.checked ? "v" : " "}] ${it.id}. ${it.label}${cur.memo ? " : " + cur.memo : ""}`);
+        }
+      }));
+      if (checkedList.length) {
+        lines.push("=== 세부 체크/메모 ===");
+        lines.push(...checkedList);
+      }
+      return lines.join("\n");
+    }
+
+    function downloadTxt(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function updateHistoryCount() {
+      document.getElementById("toggleHistory").textContent = `기록(${historyRecords.length})`;
+    }
+
+    function renderHistory() {
+      updateHistoryCount();
+      const list = document.getElementById("historyList");
+      if (!historyRecords.length) {
+        list.innerHTML = `<div class="history-empty">아직 저장된 작업 기록이 없습니다.</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      historyRecords.forEach(rec => {
+        const title = [rec.meta.vehicleNo, rec.meta.vehicleModel].filter(Boolean).join(" ") || "차량미기재";
+        const preview = (rec.meta.basicSummary || rec.meta.specialMemo || "체크 항목 저장됨").replace(/\n/g, " / ");
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML = `
+          <div class="history-top">
+            <span class="history-title">${title}</span>
+            <span class="history-time">${rec.savedAt}</span>
+          </div>
+          <div class="history-summary">${preview}</div>
+          <div class="history-btns">
+            <button data-act="load">불러오기</button>
+            <button data-act="txt">TXT 저장</button>
+            <button data-act="del" class="del-btn">삭제</button>
+          </div>
+        `;
+        div.querySelector('[data-act="load"]').onclick = () => {
+          state = JSON.parse(JSON.stringify({ meta: rec.meta, items: rec.items }));
+          save();
+          render();
+          document.getElementById("historyPanel").classList.add("hidden");
+          showToast(`${title} 기록을 불러왔습니다.`);
+        };
+        div.querySelector('[data-act="txt"]').onclick = () => {
+          const safeTitle = title.replace(/\s+/g, "_");
+          downloadTxt(`정비기록_${safeTitle}_${rec.savedAt.slice(0, 10)}.txt`, recordToText(rec));
+          showToast("TXT 파일을 내려받았습니다.");
+        };
+        div.querySelector('[data-act="del"]').onclick = () => {
+          if (!confirm(`'${title}' 기록을 삭제할까요?`)) return;
+          historyRecords = historyRecords.filter(x => x.id !== rec.id);
+          saveHistory();
+          renderHistory();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    function saveCurrentWork() {
+      const hasAny =
+        state.meta.vehicleNo.trim() ||
+        state.meta.vehicleModel.trim() ||
+        state.meta.basicSummary.trim() ||
+        state.meta.specialMemo.trim() ||
+        Object.values(state.items).some(v => v && (v.checked || (v.memo && v.memo.trim())));
+
+      if (!hasAny) { showToast("저장할 내용이 없습니다."); return; }
+
+      const rec = {
+        id: String(Date.now()),
+        savedAt: formatNow(),
+        meta: JSON.parse(JSON.stringify(state.meta)),
+        items: JSON.parse(JSON.stringify(state.items))
+      };
+      historyRecords.unshift(rec);
+      saveHistory();
+      renderHistory();
+      showToast("작업 기록이 저장되었습니다.");
+    }
+
+    function normalizeText(str) {
+      let s = str.trim();
+      const typoMap = [
+        [/교한요망딤/g, "교환요망됨"],
+        [/확인딤/g, "확인됨"],
+        [/돈승자석/g, "동승자석"],
+        [/뒥/g, "뒤"],
+        [/퍄드/g, "패드"],
+        [/패즈/g, "패드"],
+        [/부싣/g, "부식"],
+        [/티이어/g, "타이어"],
+        [/타아어/g, "타이어"],
+        [/베터리/g, "배터리"],
+        [/교채/g, "교체"],
+        [/소룸/g, "소음"],
+        [/터보차처/g, "터보차저"],
+        [/이물짛(\s*확인)?/g, "이물질 확인됨"],
+        [/올둣/g, "올굿"],
+        [/디스크굿/g, "디스크 굿"],
+        [/타이어굿/g, "타이어 굿"],
+        [/등화류/g, "등화장치"],
+        [/등화(?!장치)/g, "등화장치"],
+        [/새삥/g, "신품"],
+        [/와이파|외이퍼|와이퍄/g, "와이퍼"]
+      ];
+      typoMap.forEach(([re, rep]) => { s = s.replace(re, rep); });
+      s = s.replace(/찢(?!어짐)/g, "찢어짐 확인됨");
+      return s;
+    }
+
+    function goodToNormal(s) {
+      return s.replace(/올굿/g, "정상").replace(/굿/g, "정상");
+    }
+
+    function buildBasicSummary(memos) {
+      const order = ["1", "2", "4", "3", "22", "12", "9", "10", "11", "25", "26", "27"];
+      const lines = [];
+      order.forEach(id => {
+        if (memos[id] && memos[id].length) {
+          lines.push(`${SHORT_LABEL[id] || LABEL_MAP[id]}: ${memos[id].join(" / ")}`);
+        }
+      });
+      return lines.join("\n");
+    }
+
+    function parseSummary(raw) {
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const result = { vehicleNo: "", vehicleModel: "", memos: {}, special: [] };
+
+      const addMemo = (id, text) => {
+        const clean = text.trim();
+        if (!clean) return;
+        if (!result.memos[id]) result.memos[id] = [];
+        if (!result.memos[id].includes(clean)) result.memos[id].push(clean);
+      };
+      const addSpecial = (text) => {
+        const clean = text.trim();
+        if (!clean) return;
+        if (!result.special.includes(clean)) result.special.push(clean);
+      };
+
+      let ctx = "";
+      let tireSpecific = false;
+      let tireSawGood = false;
+
+      lines.forEach(rawLine => {
+        const line = normalizeText(rawLine);
+        let matchedWiper = false;
+
+        if (/\b\d+w-?\d+\b/i.test(line) || (/(오일|ow)/i.test(line) && /\d+\.\d+/.test(line) && !/보충|정량/.test(line))) {
+          return;
+        }
+
+        const vhMatch = line.match(/^(\d{4})([a-zA-Z][a-zA-Z0-9._-]*)?$/);
+        if (vhMatch && !result.vehicleNo) {
+          result.vehicleNo = vhMatch[1];
+          if (vhMatch[2]) result.vehicleModel = vhMatch[2].toUpperCase();
+          return;
+        }
+        if (/^[a-zA-Z][a-zA-Z0-9._-]{1,10}$/.test(line) && !result.vehicleModel && !/^(nm|psi|bar|ok)$/i.test(line)) {
+          result.vehicleModel = line.toUpperCase();
+          return;
+        }
+
+        if (/^(앞|전륜)/.test(line)) ctx = "앞";
+        else if (/^(뒷|뒤|후륜)/.test(line)) ctx = "뒤";
+
+        if (/보충/.test(line) && /오일/.test(line)) {
+          const m = line.match(/(엔진오일\s*[\d.]+\s*(?:ml|l|L)?\s*보충)/);
+          addSpecial(m ? m[1] : line);
+        }
+        if (/오일\s*정량\s*확인/.test(line)) addSpecial("오일정량확인");
+
+        const coolMatch = line.match(/(?:냉각수\s*)?(-\d{2,3}(?:\s*이상)?)/);
+        if (coolMatch) addMemo("2", coolMatch[1]);
+
+        if (/와이퍼|워셔/.test(line)) {
+          // 앞/뒤 와이퍼가 한 줄에 어떤 순서로 나오든 각 구간을 정확히 분리
+          const dirMatches = [...line.matchAll(/(앞|전면|뒷|뒤|후면)(?=\s*와이퍼|\s*워셔)/g)];
+
+          const evalPart = (part, dir) => {
+            const label = dir ? `${dir} 와이퍼` : "와이퍼";
+            const hasNoise = /소음|떨림|드르륵|찍찍|마찰/.test(part);
+            const hasAfterimage = /잔상|줄무늬|물자국|닦임|번짐/.test(part);
+            const hasTear = /찢|교환|불량|해짐/.test(part);
+            const hasOk = /정상|굿|올굿|양호/.test(part);
+
+            const statusParts = [];
+            if (hasTear) statusParts.push("교환요망");
+            if (hasAfterimage) statusParts.push("잔상");
+            if (hasNoise) statusParts.push("소음");
+
+            if (statusParts.length) {
+              addMemo("26", `${label} ${statusParts.join("/")}`);
+            } else if (hasOk) {
+              addMemo("26", `${label} 정상`);
+            }
+          };
+
+          if (dirMatches.length > 0) {
+            dirMatches.forEach((m, i) => {
+              const start = m.index;
+              const end = i + 1 < dirMatches.length ? dirMatches[i + 1].index : line.length;
+              const seg = line.slice(start, end);
+              const dir = /뒷|뒤|후면/.test(m[1]) ? "뒤" : "앞";
+              evalPart(seg, dir);
+            });
+          } else {
+            const hasFront = /앞|전면/.test(line);
+            const hasRear = /뒷|뒤|후면/.test(line);
+            if (hasFront) evalPart(line, "앞");
+            if (hasRear) evalPart(line, "뒤");
+            if (!hasFront && !hasRear) evalPart(line, ctx === "앞" || ctx === "뒤" ? ctx : "");
+          }
+
+          matchedWiper = true;
+        }
+
+        if (/등화장치/.test(line)) {
+          const lMatch = line.match(/등화장치\s*(정상|굿|올굿|불량|교환)?/);
+          addMemo("27", lMatch && lMatch[1] ? goodToNormal(lMatch[1]) : "정상");
+        }
+
+        if (/겉벨트|벨트/.test(line)) {
+          const bMatch = line.match(/(?:겉)?벨트\s*(정상|굿|올굿|교환|크랙)?/);
+          addMemo("4", `겉벨트 ${bMatch && bMatch[1] ? goodToNormal(bMatch[1]) : "확인"}`);
+        }
+
+        if (/배터리/.test(line)) addMemo("1", goodToNormal(line));
+
+        if (/리셋|인스펙션/.test(line)) {
+          if (/공기압\s*리셋/.test(line)) addMemo("25", "공기압 리셋함");
+          else if (/인스펙션/.test(line)) addMemo("25", "인스펙션 리셋함");
+          else addMemo("25", line);
+        }
+
+        if (/누유/.test(line)) {
+          if (/하체|미션|하부|오일팬/.test(line)) addMemo("22", goodToNormal(line));
+          else addMemo("3", goodToNormal(line));
+          return;
+        }
+
+        if (/로워암|부싱|하체/.test(line)) {
+          addMemo("12", goodToNormal(line));
+          return;
+        }
+
+        if (/이물질|마모한계선|편마모|갈라짐/.test(line)) {
+          addMemo("10", goodToNormal(line));
+          tireSpecific = true;
+        }
+        if (/타이어\s*(?:\d{2}\s*년식|\d{2})|노후\s*\d{2}?/.test(line)) {
+          const yMatch = line.match(/(?:타이어\s*)?(노후\s*\d{2}?|\d{2}\s*년식|타이어\s*\d{2})/);
+          if (yMatch) addMemo("9", yMatch[1]);
+        }
+        if (/타이어\s*(?:정상|굿|올굿)|트레드\s*(?:정상|굿|올굿)/.test(line)) tireSawGood = true;
+
+        let matchedBrake = false;
+        const prefix = ctx ? `${ctx} ` : "";
+
+        if (/앞디턱/.test(line)) { addMemo("11", "앞 디스크 턱 발견"); matchedBrake = true; }
+        if (/뒷디턱|뒤디턱/.test(line)) { addMemo("11", "뒷 디스크 턱 발견"); matchedBrake = true; }
+        if (/앞디부/.test(line)) { addMemo("11", "앞 디스크 부식 발견"); matchedBrake = true; }
+        if (/뒷디부|뒤디부/.test(line)) { addMemo("11", "뒷 디스크 부식 발견"); matchedBrake = true; }
+
+        if (!/앞디턱|뒷디턱|뒤디턱/.test(line)) {
+          if (/노턱|디턱\s*x/i.test(line)) { addMemo("11", `${prefix}디스크 턱 없음`); matchedBrake = true; }
+          else if (/디턱|디스크\s*턱|\b턱\b/.test(line)) { addMemo("11", `${prefix}디스크 턱 발견`); matchedBrake = true; }
+        }
+        if (!/앞디부|뒷디부|뒤디부/.test(line) && /디스크\s*조금\s*부식\??|디스크\s*부식|부식/.test(line)) {
+          const bm = line.match(/(디스크\s*조금\s*부식\??|디스크\s*부식|부식)/);
+          addMemo("11", `${prefix}${bm[1].startsWith("디스크") ? bm[1] : "디스크 " + bm[1] + " 발견"}`);
+          matchedBrake = true;
+        }
+        if (/디스크\s*(?:정상|굿|올굿)/.test(line)) { addMemo("11", `${prefix}디스크 정상`); matchedBrake = true; }
+
+        const padPct = line.match(/(앞|뒷|뒤)?\s*(?:패드\s*)?(\d{2,3}(?:\s*~\s*\d{2,3})?\s*%?\??)/);
+        if (padPct && (/패드|%/.test(line) || /^(앞|뒷|뒤)/.test(line))) {
+          const dir = padPct[1] ? (padPct[1] === "뒤" ? "뒷" : padPct[1]) : (ctx === "뒤" ? "뒷" : ctx);
+          const pctVal = padPct[2].includes("%") ? padPct[2] : padPct[2].replace(/\??$/, m => `%${m}`);
+          if (!/^-\d/.test(padPct[2]) && !/년식|ml/i.test(line)) {
+            addMemo("11", `${dir ? dir + "패드" : "패드"} ${pctVal}`);
+            matchedBrake = true;
+          }
+        } else if (/패드\s*(?:신품|새거|교환|정상|굿|양호)/.test(line)) {
+          const pm = line.match(/(패드\s*(?:신품|새거|교환|정상|굿|양호))/);
+          addMemo("11", `${prefix}${goodToNormal(pm[1])}`);
+          matchedBrake = true;
+        }
+
+        const coveredBasic = coolMatch || matchedWiper || /등화장치|겉벨트|벨트|배터리|리셋|인스펙션|이물질|마모한계선|편마모|갈라짐|타이어|트레드|보충|오일\s*정량/.test(line);
+        if (!matchedBrake && !coveredBasic) addSpecial(goodToNormal(line));
+      });
+
+      if (!tireSpecific && tireSawGood) addMemo("10", "앞,뒤 타이어 상태양호.");
+      result.basicSummary = buildBasicSummary(result.memos);
+      return result;
+    }
+
+    function updateSummaryViews() {
+      const badge = document.getElementById("headerVehicle");
+      const vNo = state.meta.vehicleNo?.trim();
+      const vModel = state.meta.vehicleModel?.trim();
+      const vText = [vNo, vModel].filter(Boolean).join(" ");
+
+      if (vText) {
+        badge.textContent = vText;
+        badge.classList.remove("hidden");
+        document.getElementById("viewVehicle").textContent = vText;
+        document.getElementById("viewVehicle").classList.remove("empty");
+      } else {
+        badge.classList.add("hidden");
+        document.getElementById("viewVehicle").textContent = "미입력";
+        document.getElementById("viewVehicle").classList.add("empty");
+      }
+
+      const bText = state.meta.basicSummary?.trim();
+      const viewBasic = document.getElementById("viewBasic");
+      if (bText) {
+        viewBasic.textContent = bText;
+        viewBasic.classList.remove("empty");
+      } else {
+        viewBasic.textContent = "자동입력을 실행하면 여기에 미리보기처럼 깔끔하게 정리됩니다.";
+        viewBasic.classList.add("empty");
+      }
+
+      const sText = state.meta.specialMemo?.trim();
+      const viewSpecial = document.getElementById("viewSpecial");
+      if (sText) {
+        viewSpecial.textContent = sText;
+        viewSpecial.classList.remove("empty");
+      } else {
+        viewSpecial.textContent = "엔진오일 몇 ml 보충, 오일정량확인 및 기타 특이사항이 표시됩니다.";
+        viewSpecial.classList.add("empty");
+      }
+
+      document.getElementById("vehicleNo").value = state.meta.vehicleNo || "";
+      document.getElementById("vehicleModel").value = state.meta.vehicleModel || "";
+      document.getElementById("basicSummary").value = state.meta.basicSummary || "";
+      document.getElementById("specialMemo").value = state.meta.specialMemo || "";
+    }
+
+    function updateProgress() {
+      const total = DATA.reduce((sum, sec) => sum + sec.items.length, 0);
+      const checkedCount = Object.values(state.items).filter(v => v && v.checked).length;
+      document.getElementById("progressText").textContent = `${checkedCount} / ${total}`;
+      document.getElementById("progressBar").style.width = `${(checkedCount / total) * 100}%`;
+    }
+
+    function render() {
+      updateSummaryViews();
+      updateHistoryCount();
+      const app = document.getElementById("app");
+      app.innerHTML = "";
+
+      DATA.forEach(sec => {
+        const box = document.createElement("section");
+        box.className = "section";
+        box.innerHTML = `<h2>${sec.title}</h2>`;
+
+        sec.items.forEach(item => {
+          const cur = state.items[item.id] || { checked: false, memo: "" };
+          const row = document.createElement("div");
+          row.className = "row" + (cur.checked ? " done" : "");
+
+          const checkArea = document.createElement("label");
+          checkArea.className = "check-area";
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.className = "item-cb";
+          cb.checked = cur.checked;
+
+          const labelWrap = document.createElement("div");
+          labelWrap.className = "label-wrap";
+          labelWrap.innerHTML = `<span class="label">${item.label}</span>` +
+            (item.hint ? `<span class="note-hint">${item.hint}</span>` : "");
+
+          const memo = document.createElement("input");
+          memo.type = "text";
+          memo.className = "memo";
+          memo.placeholder = "측정값·메모 입력";
+          memo.value = cur.memo || "";
+
+          cb.addEventListener("change", () => {
+            state.items[item.id] = { checked: cb.checked, memo: memo.value };
+            save();
+            row.classList.toggle("done", cb.checked);
+            updateProgress();
+          });
+
+          memo.addEventListener("input", () => {
+            state.items[item.id] = { checked: cb.checked, memo: memo.value };
+            save();
+          });
+
+          checkArea.append(cb, labelWrap);
+          row.append(checkArea, memo);
+          box.appendChild(row);
+        });
+        app.appendChild(box);
+      });
+
+      updateProgress();
+    }
+
+    document.getElementById("toggleEditMeta").onclick = (e) => {
+      const wrap = document.getElementById("editMetaWrap");
+      const hidden = wrap.classList.toggle("hidden");
+      e.target.textContent = hidden ? "편집" : "완료";
+    };
+    document.getElementById("toggleEditBasic").onclick = (e) => {
+      const ta = document.getElementById("basicSummary");
+      const hidden = ta.classList.toggle("hidden");
+      e.target.textContent = hidden ? "편집" : "완료";
+    };
+    document.getElementById("toggleEditSpecial").onclick = (e) => {
+      const ta = document.getElementById("specialMemo");
+      const hidden = ta.classList.toggle("hidden");
+      e.target.textContent = hidden ? "편집" : "완료";
+    };
+
+    document.getElementById("vehicleNo").addEventListener("input", e => {
+      state.meta.vehicleNo = e.target.value; save(); updateSummaryViews();
+    });
+    document.getElementById("vehicleModel").addEventListener("input", e => {
+      state.meta.vehicleModel = e.target.value; save(); updateSummaryViews();
+    });
+    document.getElementById("basicSummary").addEventListener("input", e => {
+      state.meta.basicSummary = e.target.value; save(); updateSummaryViews();
+    });
+    document.getElementById("specialMemo").addEventListener("input", e => {
+      state.meta.specialMemo = e.target.value; save(); updateSummaryViews();
+    });
+
+    document.getElementById("copyBasic").onclick = () => {
+      navigator.clipboard.writeText(state.meta.basicSummary || "");
+      showToast("기본점검 내용을 복사했습니다.");
+    };
+    document.getElementById("copySpecial").onclick = () => {
+      navigator.clipboard.writeText(state.meta.specialMemo || "");
+      showToast("별도 특이사항을 복사했습니다.");
+    };
+
+    document.getElementById("btnSaveRecord").onclick = saveCurrentWork;
+    document.getElementById("btnSaveRecord2").onclick = saveCurrentWork;
+
+    document.getElementById("btnDownloadCurrentTxt").onclick = () => {
+      const title = [state.meta.vehicleNo, state.meta.vehicleModel].filter(Boolean).join("_") || "차량미기재";
+      const rec = { savedAt: formatNow(), meta: state.meta, items: state.items };
+      downloadTxt(`정비기록_${title}_${rec.savedAt.slice(0, 10)}.txt`, recordToText(rec));
+      showToast("현재 내용을 TXT로 저장했습니다.");
+    };
+
+    document.getElementById("btnExportAllTxt").onclick = () => {
+      if (!historyRecords.length) { showToast("내보낼 저장 기록이 없습니다."); return; }
+      const fullText = historyRecords.map(recordToText).join("\n\n------------------------------\n\n");
+      downloadTxt(`전체_정비기록_${formatNow().slice(0, 10)}.txt`, fullText);
+      showToast("전체 기록을 TXT로 저장했습니다.");
+    };
+
+    const historyPanel = document.getElementById("historyPanel");
+    const parserPanel = document.getElementById("parserPanel");
+    const previewArea = document.getElementById("previewArea");
+
+    document.getElementById("toggleHistory").onclick = () => {
+      historyPanel.classList.toggle("hidden");
+      if (!historyPanel.classList.contains("hidden")) {
+        parserPanel.classList.add("hidden");
+        renderHistory();
+      }
+    };
+    document.getElementById("closeHistory").onclick = () => historyPanel.classList.add("hidden");
+
+    document.getElementById("toggleParser").onclick = () => {
+      parserPanel.classList.toggle("hidden");
+      if (!parserPanel.classList.contains("hidden")) historyPanel.classList.add("hidden");
+    };
+    document.getElementById("closeParser").onclick = () => parserPanel.classList.add("hidden");
+
+    document.getElementById("btnClearParser").onclick = () => {
+      document.getElementById("rawInput").value = "";
+      previewArea.innerHTML = "";
+      previewArea.classList.add("hidden");
+      showToast("자동입력 내용을 지웠습니다.");
+    };
+
+    document.getElementById("btnParsePreview").onclick = () => {
+      const raw = document.getElementById("rawInput").value.trim();
+      if (!raw) { showToast("메모를 먼저 붙여넣어 주세요."); return; }
+      const parsed = parseSummary(raw);
+      let html = "";
+      if (parsed.vehicleNo || parsed.vehicleModel) {
+        html += `<div class="preview-item"><div class="preview-key">차량 정보</div><div class="preview-val">${[parsed.vehicleNo, parsed.vehicleModel].filter(Boolean).join(" / ")}</div></div>`;
+      }
+      if (parsed.basicSummary) {
+        html += `<div class="preview-item"><div class="preview-key">기본점검</div><div class="preview-val">${parsed.basicSummary}</div></div>`;
+      }
+      if (parsed.special.length) {
+        html += `<div class="preview-item"><div class="preview-key">별도 특이사항</div><div class="preview-val">${parsed.special.join("\n")}</div></div>`;
+      }
+      previewArea.innerHTML = html || `<div class="preview-val">인식된 항목이 없습니다.</div>`;
+      previewArea.classList.remove("hidden");
+    };
+
+    document.getElementById("btnParseApply").onclick = () => {
+      const raw = document.getElementById("rawInput").value.trim();
+      if (!raw) { showToast("메모를 먼저 붙여넣어 주세요."); return; }
+      const parsed = parseSummary(raw);
+      const autoCheck = document.getElementById("autoCheckOpt").checked;
+
+      if (parsed.vehicleNo) state.meta.vehicleNo = parsed.vehicleNo;
+      if (parsed.vehicleModel) state.meta.vehicleModel = parsed.vehicleModel;
+      if (parsed.basicSummary) state.meta.basicSummary = parsed.basicSummary;
+
+      Object.keys(parsed.memos).forEach(id => {
+        const added = parsed.memos[id].join(" / ");
+        const cur = state.items[id] || { checked: false, memo: "" };
+        state.items[id] = {
+          checked: autoCheck ? true : cur.checked,
+          memo: added
+        };
+      });
+
+      if (parsed.special.length) {
+        const existingLines = state.meta.specialMemo
+          ? state.meta.specialMemo.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+          : [];
+        parsed.special.forEach(s => {
+          if (!existingLines.includes(s)) existingLines.push(s);
+        });
+        state.meta.specialMemo = existingLines.join("\n");
+      }
+
+      save();
+      render();
+      previewArea.classList.add("hidden");
+      parserPanel.classList.add("hidden");
+      showToast("기본점검 및 체크리스트에 반영되었습니다.");
+    };
+
+    document.getElementById("clearNotes").onclick = () => {
+      if (!confirm("기본점검, 특이사항, 항목 메모를 모두 지울까요?")) return;
+      Object.keys(state.items).forEach(k => { state.items[k].memo = ""; });
+      state.meta.basicSummary = "";
+      state.meta.specialMemo = "";
+      save(); render();
+    };
+    document.getElementById("resetAll").onclick = () => {
+      if (!confirm("현재 화면의 차량 정보, 체크, 메모를 초기화할까요? (저장된 기록은 유지됩니다)")) return;
+      state = { meta: { vehicleNo: "", vehicleModel: "", basicSummary: "", specialMemo: "" }, items: {} };
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
